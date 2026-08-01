@@ -40,6 +40,9 @@ export class ReportEntity {
   @Column({ type: 'varchar', length: 100, nullable: true })
   storageEtag!: string | null;
 
+  @Column({ type: 'int', nullable: true })
+  incidentId!: number | null;
+
   @Column({ type: 'boolean' })
   detected!: boolean;
 

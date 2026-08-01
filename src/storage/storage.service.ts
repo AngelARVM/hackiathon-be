@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   InternalServerErrorException,
   Logger,
@@ -50,6 +51,13 @@ export class StorageService {
     const keyPrefix = this.configService.getOrThrow<string>(
       'storage.supabaseS3.keyPrefix',
     );
+
+    if (bucket.includes('/') || bucket.includes('://')) {
+      throw new BadRequestException(
+        `Invalid Supabase S3 bucket name: ${bucket}`,
+      );
+    }
+
     const sanitizedFilename = this.sanitizeFilename(input.filename);
     const key = `${keyPrefix}/${new Date().toISOString().slice(0, 10)}/${randomUUID()}-${sanitizedFilename}`;
 

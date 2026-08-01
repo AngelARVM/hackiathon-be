@@ -7,6 +7,7 @@ import { AiModule } from './ai/ai.module';
 import aiConfiguration from './config/ai.configuration';
 import configuration from './config/configuration';
 import storageConfiguration from './config/storage.configuration';
+import { IncidentsModule } from './incidents/incidents.module';
 import { ReportsModule } from './reports/reports.module';
 import { StorageModule } from './storage/storage.module';
 
@@ -18,6 +19,7 @@ import { StorageModule } from './storage/storage.module';
       load: [configuration, aiConfiguration, storageConfiguration],
     }),
     AiModule,
+    IncidentsModule,
     ReportsModule,
     StorageModule,
     TypeOrmModule.forRootAsync({
