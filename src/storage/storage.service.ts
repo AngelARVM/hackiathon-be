@@ -78,7 +78,7 @@ export class StorageService {
     const storedObject: StoredObject = {
       bucket,
       key,
-      url: this.buildObjectUrl(endpoint, bucket, key),
+      url: this.buildPublicObjectUrl(endpoint, bucket, key),
       originalFilename: input.filename,
       mimeType: input.mimeType,
       size: input.body.length,
@@ -94,7 +94,13 @@ export class StorageService {
     return filename.replace(/[^a-zA-Z0-9._-]/g, '-');
   }
 
-  private buildObjectUrl(endpoint: string, bucket: string, key: string): string {
-    return `${endpoint.replace(/\/$/, '')}/${bucket}/${key}`;
+  private buildPublicObjectUrl(
+    endpoint: string,
+    bucket: string,
+    key: string,
+  ): string {
+    const baseUrl = endpoint.replace(/\/storage\/v1\/s3\/?$/, '');
+
+    return `${baseUrl}/storage/v1/object/public/${bucket}/${key}`;
   }
 }
