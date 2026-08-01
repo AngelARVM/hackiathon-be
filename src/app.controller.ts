@@ -57,7 +57,7 @@ export class AppController {
       },
     }),
   )
-  createReport(
+  async createReport(
     @UploadedFile() image: UploadedImage | undefined,
     @Body() body: CreateReportDto,
   ) {
@@ -85,5 +85,33 @@ export class AppController {
       },
       image,
     );
+  }
+
+  @Post('reports/analyze')
+  @UseInterceptors(
+    FileInterceptor('image', {
+      limits: {
+        fileSize: MAX_IMAGE_SIZE_BYTES,
+      },
+      fileFilter: (_req, file, callback) => {
+        if (!ALLOWED_IMAGE_MIME_TYPES.has(file.mimetype)) {
+          return callback(
+            new BadRequestException(
+              'The file must be a JPG, PNG, WEBP, or GIF image',
+            ),
+            false,
+          );
+        }
+
+        callback(null, true);
+      },
+    }),
+  )
+  analyzeReportImage(@UploadedFile() image: UploadedImage | undefined) {
+    if (!image) {
+      throw new BadRequestException('The image field is required');
+    }
+
+    return this.appService.analyzeUrbanIncidentImage(image);
   }
 }

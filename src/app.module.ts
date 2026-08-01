@@ -3,6 +3,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AiModule } from './ai/ai.module';
+import aiConfiguration from './config/ai.configuration';
 import configuration from './config/configuration';
 
 @Module({
@@ -10,8 +12,9 @@ import configuration from './config/configuration';
     ConfigModule.forRoot({
       envFilePath: ['.env'],
       isGlobal: true,
-      load: [configuration],
+      load: [configuration, aiConfiguration],
     }),
+    AiModule,
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
