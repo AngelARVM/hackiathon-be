@@ -6,6 +6,7 @@ import { AppService } from './app.service';
 import { AiModule } from './ai/ai.module';
 import aiConfiguration from './config/ai.configuration';
 import configuration from './config/configuration';
+import { ReportsModule } from './reports/reports.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import configuration from './config/configuration';
       load: [configuration, aiConfiguration],
     }),
     AiModule,
+    ReportsModule,
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

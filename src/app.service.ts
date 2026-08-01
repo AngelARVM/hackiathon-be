@@ -2,6 +2,11 @@ import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common
 import { AiService } from './ai/ai.service';
 import { urbanIncidentAnalysisPrompt } from './ai/prompts/urban-incident-analysis.prompt';
 import { CreateReportDto } from './dto/create-report.dto';
+import { ReportsService } from './reports/reports.service';
+import {
+  UploadedImageMetadata,
+  UrbanIncidentAnalysisResult,
+} from './reports/report.types';
 
 type UploadedImage = {
   fieldname: string;
@@ -12,21 +17,14 @@ type UploadedImage = {
   buffer: Buffer;
 };
 
-type UrbanIncidentAnalysisResult = {
-  detected: boolean;
-  location: string;
-  category: string;
-  subcategory: string;
-  description: string;
-  priority: string;
-  justification: string;
-};
-
 @Injectable()
 export class AppService {
   private readonly logger = new Logger(AppService.name);
 
-  constructor(private readonly aiService: AiService) {}
+  constructor(
+    private readonly aiService: AiService,
+    private readonly reportsService: ReportsService,
+  ) {}
 
   getHello(): string {
     return 'Hello World!';
@@ -48,6 +46,19 @@ export class AppService {
     );
 
     const aiAnalysis = await this.analyzeUrbanIncidentImage(image, report);
+    let savedReportId: number | null = null;
+
+    if (aiAnalysis.detected) {
+      const savedReport = await this.reportsService.createFromAnalysis(
+        report,
+        this.mapImageMetadata(image),
+        aiAnalysis,
+      );
+      savedReportId = savedReport.id;
+      this.logger.log(`Detected incident persisted with reportId=${savedReportId}`);
+    } else {
+      this.logger.log('AI returned detected=false, skipping report persistence');
+    }
 
     return {
       message: 'Report received and analyzed successfully',
@@ -60,6 +71,7 @@ export class AppService {
         },
       },
       aiAnalysis,
+      savedReportId,
     };
   }
 
@@ -134,5 +146,13 @@ export class AppService {
     }
 
     return trimmed;
+  }
+
+  private mapImageMetadata(image: UploadedImage): UploadedImageMetadata {
+    return {
+      originalname: image.originalname,
+      mimetype: image.mimetype,
+      size: image.size,
+    };
   }
 }
