@@ -26,7 +26,7 @@ export class IncidentEntity {
   @Column({ type: 'varchar', length: 50 })
   priority!: string;
 
-  @Column({ type: 'varchar', length: 50, default: 'open' })
+  @Column({ type: 'varchar', length: 50, default: 'recibido' })
   status!: string;
 
   @Column({ type: 'varchar', length: 2048, nullable: true })

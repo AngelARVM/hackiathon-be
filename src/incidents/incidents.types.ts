@@ -32,6 +32,7 @@ export type ReportForGrouping = Pick<
   ReportEntity,
   | 'id'
   | 'storageUrl'
+  | 'submittedLocation'
   | 'detectedLocation'
   | 'detectedCategory'
   | 'detectedSubcategory'

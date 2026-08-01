@@ -8,8 +8,21 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { AppService } from './app.service';
 import { CreateReportDto } from './dto/create-report.dto';
+import {
+  AiAnalysisResultDto,
+  AnalyzeReportImageFormDataDto,
+  CreateReportFormDataDto,
+  CreateReportResponseDto,
+} from './swagger/swagger.dto';
 
 type UploadedImage = {
   fieldname: string;
@@ -28,15 +41,23 @@ const ALLOWED_IMAGE_MIME_TYPES = new Set([
   'image/gif',
 ]);
 
+@ApiTags('reports')
 @Controller()
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
+  @ApiOperation({ summary: 'Health check' })
   @Get()
   getHello(): string {
     return this.appService.getHello();
   }
 
+  @ApiOperation({
+    summary: 'Create a report, analyze it with AI, and persist if valid',
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: CreateReportFormDataDto })
+  @ApiOkResponse({ type: CreateReportResponseDto })
   @Post('reports')
   @UseInterceptors(
     FileInterceptor('image', {
@@ -87,6 +108,10 @@ export class AppController {
     );
   }
 
+  @ApiOperation({ summary: 'Analyze an image with AI without persisting' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: AnalyzeReportImageFormDataDto })
+  @ApiOkResponse({ type: AiAnalysisResultDto })
   @Post('reports/analyze')
   @UseInterceptors(
     FileInterceptor('image', {

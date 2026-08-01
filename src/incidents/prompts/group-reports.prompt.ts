@@ -16,6 +16,7 @@ Timeframe under analysis: ${timeframe}
 You will receive a JSON array of reports. Each report has:
 - id
 - storageUrl
+- submittedLocation
 - detectedLocation
 - detectedCategory
 - detectedSubcategory
@@ -47,6 +48,7 @@ Rules:
 - Do not invent image URLs.
 - Use the best canonical description for the grouped incident.
 - Keep category, subcategory, and location consistent with the matched reports.
+- If detectedLocation is empty, use submittedLocation as the location reference.
 
 ## INCIDENT MATCHING RULES
 

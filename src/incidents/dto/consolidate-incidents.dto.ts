@@ -1,5 +1,8 @@
-import { IncidentTimeframe } from '../incidents.types';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class ConsolidateIncidentsDto {
-  timeframe!: IncidentTimeframe;
+  @ApiProperty({
+    enum: ['hour', 'day', 'week', 'month'],
+  })
+  timeframe!: 'hour' | 'day' | 'week' | 'month';
 }

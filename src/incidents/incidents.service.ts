@@ -3,6 +3,7 @@ import {
   Injectable,
   InternalServerErrorException,
   Logger,
+  NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
@@ -21,6 +22,12 @@ import {
 } from './incidents.types';
 
 const VALID_TIMEFRAMES: IncidentTimeframe[] = ['hour', 'day', 'week', 'month'];
+const VALID_INCIDENT_STATUSES = [
+  'recibido',
+  'en curso',
+  'no procede',
+  'resuelto',
+] as const;
 
 @Injectable()
 export class IncidentsService {
@@ -116,7 +123,7 @@ export class IncidentsService {
           subcategory: group.subcategory,
           description: group.description,
           priority: group.priority,
-          status: 'open',
+          status: 'recibido',
           coverImageUrl: group.imageUrls[0] ?? groupedReports[0].storageUrl,
           reportCount: groupedReports.length,
           firstReportedAt: groupedReports[0].createdAt,
@@ -152,6 +159,69 @@ export class IncidentsService {
       processedReports: recentReports.length,
       createdIncidents: createdIncidents.length,
       incidents: createdIncidents,
+    };
+  }
+
+  async listIncidents() {
+    const incidents = await this.incidentsRepository.find({
+      order: {
+        lastReportedAt: 'DESC',
+        createdAt: 'DESC',
+      },
+    });
+
+    this.logger.log(`Listing incidents count=${incidents.length}`);
+
+    return {
+      total: incidents.length,
+      items: incidents.map((incident) => ({
+        id: incident.id,
+        location: incident.location,
+        category: incident.category,
+        subcategory: incident.subcategory,
+        description: incident.description,
+        priority: incident.priority,
+        status: incident.status,
+        coverImageUrl: incident.coverImageUrl,
+        reportCount: incident.reportCount,
+        firstReportedAt: incident.firstReportedAt,
+        lastReportedAt: incident.lastReportedAt,
+        sourceTimeframe: incident.sourceTimeframe,
+        createdAt: incident.createdAt,
+        updatedAt: incident.updatedAt,
+      })),
+    };
+  }
+
+  async updateIncidentStatus(
+    incidentId: number,
+    status: 'recibido' | 'en curso' | 'no procede' | 'resuelto',
+  ) {
+    if (!VALID_INCIDENT_STATUSES.includes(status)) {
+      throw new BadRequestException(
+        'status must be one of: recibido, en curso, no procede, resuelto',
+      );
+    }
+
+    const incident = await this.incidentsRepository.findOne({
+      where: { id: incidentId },
+    });
+
+    if (!incident) {
+      throw new NotFoundException(`Incident ${incidentId} not found`);
+    }
+
+    incident.status = status;
+    const updatedIncident = await this.incidentsRepository.save(incident);
+
+    this.logger.log(
+      `Updated incident id=${updatedIncident.id} status=${updatedIncident.status}`,
+    );
+
+    return {
+      id: updatedIncident.id,
+      status: updatedIncident.status,
+      updatedAt: updatedIncident.updatedAt,
     };
   }
 
@@ -204,7 +274,10 @@ export class IncidentsService {
       }
 
       normalizedGroups.push({
-        location: aiIncident.location || firstReport.detectedLocation,
+        location:
+          aiIncident.location ||
+          firstReport.detectedLocation ||
+          firstReport.submittedLocation,
         category: aiIncident.category || firstReport.detectedCategory,
         subcategory:
           aiIncident.subcategory || firstReport.detectedSubcategory,
@@ -233,7 +306,7 @@ export class IncidentsService {
 
     for (const report of missingReports) {
       normalizedGroups.push({
-        location: report.detectedLocation,
+        location: report.detectedLocation || report.submittedLocation,
         category: report.detectedCategory,
         subcategory: report.detectedSubcategory,
         description: report.detectedDescription,
@@ -250,6 +323,7 @@ export class IncidentsService {
     return {
       id: report.id,
       storageUrl: report.storageUrl,
+      submittedLocation: report.submittedLocation,
       detectedLocation: report.detectedLocation,
       detectedCategory: report.detectedCategory,
       detectedSubcategory: report.detectedSubcategory,
