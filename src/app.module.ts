@@ -6,17 +6,20 @@ import { AppService } from './app.service';
 import { AiModule } from './ai/ai.module';
 import aiConfiguration from './config/ai.configuration';
 import configuration from './config/configuration';
+import storageConfiguration from './config/storage.configuration';
 import { ReportsModule } from './reports/reports.module';
+import { StorageModule } from './storage/storage.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       envFilePath: ['.env'],
       isGlobal: true,
-      load: [configuration, aiConfiguration],
+      load: [configuration, aiConfiguration, storageConfiguration],
     }),
     AiModule,
     ReportsModule,
+    StorageModule,
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

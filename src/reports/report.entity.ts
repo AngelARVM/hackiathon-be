@@ -28,6 +28,18 @@ export class ReportEntity {
   @Column({ type: 'int' })
   imageSize!: number;
 
+  @Column({ type: 'varchar', length: 255 })
+  storageBucket!: string;
+
+  @Column({ type: 'varchar', length: 1024 })
+  storageKey!: string;
+
+  @Column({ type: 'varchar', length: 2048 })
+  storageUrl!: string;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  storageEtag!: string | null;
+
   @Column({ type: 'boolean' })
   detected!: boolean;
 

@@ -4,9 +4,10 @@ import { urbanIncidentAnalysisPrompt } from './ai/prompts/urban-incident-analysi
 import { CreateReportDto } from './dto/create-report.dto';
 import { ReportsService } from './reports/reports.service';
 import {
-  UploadedImageMetadata,
+  StoredImageMetadata,
   UrbanIncidentAnalysisResult,
 } from './reports/report.types';
+import { StorageService } from './storage/storage.service';
 
 type UploadedImage = {
   fieldname: string;
@@ -24,6 +25,7 @@ export class AppService {
   constructor(
     private readonly aiService: AiService,
     private readonly reportsService: ReportsService,
+    private readonly storageService: StorageService,
   ) {}
 
   getHello(): string {
@@ -47,17 +49,30 @@ export class AppService {
 
     const aiAnalysis = await this.analyzeUrbanIncidentImage(image, report);
     let savedReportId: number | null = null;
+    let uploadedImage: StoredImageMetadata | null = null;
 
     if (aiAnalysis.detected) {
+      uploadedImage = await this.storageService.uploadImage({
+        filename: image.originalname,
+        mimeType: image.mimetype,
+        body: image.buffer,
+      });
+
+      this.logger.log(
+        `Image uploaded to storage bucket=${uploadedImage.bucket} key=${uploadedImage.key}`,
+      );
+
       const savedReport = await this.reportsService.createFromAnalysis(
         report,
-        this.mapImageMetadata(image),
+        uploadedImage,
         aiAnalysis,
       );
       savedReportId = savedReport.id;
       this.logger.log(`Detected incident persisted with reportId=${savedReportId}`);
     } else {
-      this.logger.log('AI returned detected=false, skipping report persistence');
+      this.logger.log(
+        'AI returned detected=false, skipping S3 upload and report persistence',
+      );
     }
 
     return {
@@ -71,6 +86,7 @@ export class AppService {
         },
       },
       aiAnalysis,
+      uploadedImage,
       savedReportId,
     };
   }
@@ -146,13 +162,5 @@ export class AppService {
     }
 
     return trimmed;
-  }
-
-  private mapImageMetadata(image: UploadedImage): UploadedImageMetadata {
-    return {
-      originalname: image.originalname,
-      mimetype: image.mimetype,
-      size: image.size,
-    };
   }
 }

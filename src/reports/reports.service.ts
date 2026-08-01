@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 import { CreateReportDto } from '../dto/create-report.dto';
 import { ReportEntity } from './report.entity';
 import {
-  UploadedImageMetadata,
+  StoredImageMetadata,
   UrbanIncidentAnalysisResult,
 } from './report.types';
 
@@ -19,16 +19,20 @@ export class ReportsService {
 
   async createFromAnalysis(
     submittedReport: CreateReportDto,
-    image: UploadedImageMetadata,
+    image: StoredImageMetadata,
     analysis: UrbanIncidentAnalysisResult,
   ): Promise<ReportEntity> {
     const report = this.reportsRepository.create({
       submittedCategory: submittedReport.category,
       submittedLocation: submittedReport.location,
       submittedDescription: submittedReport.description,
-      imageName: image.originalname,
-      imageMimeType: image.mimetype,
+      imageName: image.originalFilename,
+      imageMimeType: image.mimeType,
       imageSize: image.size,
+      storageBucket: image.bucket,
+      storageKey: image.key,
+      storageUrl: image.url,
+      storageEtag: image.etag ?? null,
       detected: analysis.detected,
       detectedLocation: analysis.location,
       detectedCategory: analysis.category,

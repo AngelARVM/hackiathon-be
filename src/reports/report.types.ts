@@ -4,6 +4,16 @@ export type UploadedImageMetadata = {
   size: number;
 };
 
+export type StoredImageMetadata = {
+  bucket: string;
+  key: string;
+  url: string;
+  originalFilename: string;
+  mimeType: string;
+  size: number;
+  etag?: string;
+};
+
 export type UrbanIncidentAnalysisResult = {
   detected: boolean;
   location: string;
