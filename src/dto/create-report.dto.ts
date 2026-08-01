@@ -1,5 +1,5 @@
 export class CreateReportDto {
-  categoria!: string;
-  ubicacion!: string;
-  descripcion!: string;
+  category!: string;
+  location!: string;
+  description!: string;
 }

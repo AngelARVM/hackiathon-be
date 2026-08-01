@@ -39,7 +39,7 @@ export class AppController {
 
   @Post('reports')
   @UseInterceptors(
-    FileInterceptor('imagen', {
+    FileInterceptor('image', {
       limits: {
         fileSize: MAX_IMAGE_SIZE_BYTES,
       },
@@ -58,32 +58,32 @@ export class AppController {
     }),
   )
   createReport(
-    @UploadedFile() imagen: UploadedImage | undefined,
+    @UploadedFile() image: UploadedImage | undefined,
     @Body() body: CreateReportDto,
   ) {
-    if (!imagen) {
-      throw new BadRequestException('La imagen es obligatoria');
+    if (!image) {
+      throw new BadRequestException('The image field is required');
     }
 
-    if (!body.categoria?.trim()) {
-      throw new BadRequestException('La categoria es obligatoria');
+    if (!body.category?.trim()) {
+      throw new BadRequestException('The category field is required');
     }
 
-    if (!body.ubicacion?.trim()) {
-      throw new BadRequestException('La ubicacion es obligatoria');
+    if (!body.location?.trim()) {
+      throw new BadRequestException('The location field is required');
     }
 
-    if (!body.descripcion?.trim()) {
-      throw new BadRequestException('La descripcion es obligatoria');
+    if (!body.description?.trim()) {
+      throw new BadRequestException('The description field is required');
     }
 
     return this.appService.createReport(
       {
-        categoria: body.categoria.trim(),
-        ubicacion: body.ubicacion.trim(),
-        descripcion: body.descripcion.trim(),
+        category: body.category.trim(),
+        location: body.location.trim(),
+        description: body.description.trim(),
       },
-      imagen,
+      image,
     );
   }
 }

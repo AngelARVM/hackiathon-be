@@ -20,13 +20,13 @@ export class AppService {
     return {
       message: 'Reporte recibido correctamente',
       data: {
-        categoria: report.categoria,
-        ubicacion: report.ubicacion,
-        descripcion: report.descripcion,
-        imagen: {
-          nombre: image.originalname,
-          tipo: image.mimetype,
-          peso: image.size,
+        category: report.category,
+        location: report.location,
+        description: report.description,
+        image: {
+          name: image.originalname,
+          type: image.mimetype,
+          size: image.size,
         },
       },
     };
